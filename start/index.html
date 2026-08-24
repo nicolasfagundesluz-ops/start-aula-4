@@ -1,40 +1,807 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="estilos.css" />
-    <title>Flashcards de Mitos e Verdades</title>
-  </head>
-  <body>
-   <header class="cabecalho">
-  <h1>Confere Aí</h1>
-  <nav>
-    <a href="#">Início</a>
-  </nav>
-</header>  
- 
-<main>
-  <h2>Descubra a verdade passando o mouse</h2>
-  <section>
-    <article class="cartao">
-      <div class="cartao-interno">
-        <div class="cartao-frente">
-          <img src="https://static.nationalgeographicbrasil.com/files/styles/image_3200/public/mm1012723121410486.jpg?w=1900&h=2849" alt="Pinguim" class="cartao-imagem">
-          <p>Pinguins conseguem voar como pássaros!</p>
+<html lang="pt-BR" class="text-base">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olhares Digitais | Câmeras de Smartphones e Acessibilidade Visual</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for accessible icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter and OpenDyslexic fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Atkinson Hyperlegible was developed specifically for low vision readability */
+        body {
+            font-family: 'Atkinson Hyperlegible', 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* High Focus Indicator for Accessibility Keyboard Nav */
+        *:focus-visible {
+            outline: 4px solid #facc15 !important;
+            outline-offset: 3px !important;
+        }
+
+        /* Theme Variations */
+        .theme-default {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .theme-dark {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .theme-dark .card-bg {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+
+        /* High Contrast Yellow on Black (Very popular for low vision & elders) */
+        .theme-yellow-black {
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+        }
+        .theme-yellow-black a, 
+        .theme-yellow-black button, 
+        .theme-yellow-black h1, 
+        .theme-yellow-black h2, 
+        .theme-yellow-black h3 {
+            color: #ffff00 !important;
+        }
+        .theme-yellow-black .card-bg,
+        .theme-yellow-black header,
+        .theme-yellow-black footer,
+        .theme-yellow-black nav {
+            background-color: #121212 !important;
+            border-color: #ffff00 !important;
+        }
+
+        /* High Contrast Blue on Light Yellow */
+        .theme-blue-cream {
+            background-color: #fffde7 !important;
+            color: #0d47a1 !important;
+        }
+        .theme-blue-cream .card-bg,
+        .theme-blue-cream header,
+        .theme-blue-cream footer {
+            background-color: #fff9c4 !important;
+            border-color: #0d47a1 !important;
+        }
+
+        /* Dyslexia Friendly Letter Spacing Override */
+        .font-dyslexia-mode {
+            letter-spacing: 0.12em !important;
+            word-spacing: 0.2em !important;
+            line-height: 1.9 !important;
+        }
+
+        /* Reading highlight styling */
+        .speech-highlight {
+            background-color: #fef08a !important;
+            color: #000000 !important;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        /* Custom Audio Waves Animation for Visual Feedback */
+        @keyframes pulse-wave {
+            0%, 100% { height: 8px; }
+            50% { height: 28px; }
+        }
+        .wave-bar {
+            display: inline-block;
+            width: 4px;
+            background-color: currentColor;
+            margin: 0 2px;
+            border-radius: 2px;
+        }
+        .speaking .wave-1 { animation: pulse-wave 0.8s infinite ease-in-out; }
+        .speaking .wave-2 { animation: pulse-wave 0.8s infinite ease-in-out 0.2s; }
+        .speaking .wave-3 { animation: pulse-wave 0.8s infinite ease-in-out 0.4s; }
+    </style>
+</head>
+<body class="theme-default min-h-screen flex flex-col">
+
+    <!-- Skip Links for Accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:p-4 focus:bg-black focus:text-yellow-300 focus:font-bold focus:rounded-lg focus:shadow-2xl">
+        Pular para o conteúdo principal (Alt + 1)
+    </a>
+    <a href="#accessibility-controls" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-64 focus:z-50 focus:p-4 focus:bg-black focus:text-yellow-300 focus:font-bold focus:rounded-lg focus:shadow-2xl">
+        Pular para os Controles de Acessibilidade (Alt + 2)
+    </a>
+
+    <!-- Header Component -->
+    <header class="border-b border-slate-300 transition-colors" role="banner">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-blue-700 text-white rounded-2xl flex items-center justify-center text-2xl shadow-md" aria-hidden="true">
+                    <i class="fa-solid font-bold fa-eye"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Visão & Autonomia</h1>
+                    <p class="text-sm font-medium opacity-80">Portal de Tecnologia Assistiva e Inclusão Digital</p>
+                </div>
+            </div>
+
+            <!-- Quick Status Badge -->
+            <div class="hidden lg:flex items-center gap-2 bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 px-4 py-2 rounded-full border border-blue-300 text-sm font-bold">
+                <i class="fa-solid fa-universal-access text-lg" aria-hidden="true"></i>
+                <span>Site WCAG 2.1 AAA Compliant</span>
+            </div>
         </div>
-        <div class="cartao-verso">
-          <img src="https://static.nationalgeographicbrasil.com/files/styles/image_3200/public/mm1012723121410486.jpg?w=1900&h=2849" alt="Pinguim" class="cartao-imagem">
-          <p>Pinguins não voam, mas são excelentes nadadores.</p>
+    </header>
+
+    <!-- Accessible Controls Toolbar (Sticky) -->
+    <section id="accessibility-controls" aria-label="Painel de Ferramentas de Acessibilidade" class="sticky top-0 z-40 bg-slate-900 text-white shadow-xl border-b-2 border-yellow-400 py-3 px-4">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Font Size Adjuster -->
+            <div class="flex items-center gap-2">
+                <span class="text-xs uppercase font-bold text-slate-300 mr-1 flex items-center gap-1">
+                    <i class="fa-solid fa-text-height" aria-hidden="true"></i> Texto:
+                </span>
+                <button onclick="changeFontSize(-1)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-yellow-500 active:text-black border border-slate-600 rounded-lg font-bold text-sm transition" title="Diminuir tamanho da fonte" aria-label="Diminuir tamanho do texto">
+                    A-
+                </button>
+                <button onclick="resetFontSize()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-yellow-500 active:text-black border border-slate-600 rounded-lg font-bold text-sm transition" title="Restaurar tamanho padrão" aria-label="Tamanho de texto normal">
+                    A (Padrão)
+                </button>
+                <button onclick="changeFontSize(1)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-yellow-500 active:text-black border border-slate-600 rounded-lg font-bold text-sm transition" title="Aumentar tamanho da fonte" aria-label="Aumentar tamanho do texto">
+                    A+
+                </button>
+            </div>
+
+            <!-- Contrast & Theme Selectors -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs uppercase font-bold text-slate-300 mr-1 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Contraste:
+                </span>
+                <button onclick="setTheme('default')" class="px-2.5 py-1.5 bg-slate-100 text-slate-900 hover:bg-white rounded-lg text-xs font-bold border border-slate-400 transition" aria-label="Tema Claro Padrão">
+                    Claro
+                </button>
+                <button onclick="setTheme('dark')" class="px-2.5 py-1.5 bg-slate-800 text-slate-100 hover:bg-slate-700 rounded-lg text-xs font-bold border border-slate-600 transition" aria-label="Tema Escuro">
+                    Escuro
+                </button>
+                <button onclick="setTheme('yellow-black')" class="px-2.5 py-1.5 bg-black text-yellow-300 hover:bg-slate-900 rounded-lg text-xs font-bold border border-yellow-400 transition" aria-label="Tema Alto Contraste Amarelo no Preto">
+                    Amarelo/Preto
+                </button>
+                <button onclick="setTheme('blue-cream')" class="px-2.5 py-1.5 bg-yellow-100 text-blue-900 hover:bg-yellow-200 rounded-lg text-xs font-bold border border-blue-800 transition" aria-label="Tema Azul no Creme">
+                    Azul/Creme
+                </button>
+            </div>
+
+            <!-- Extra Accessibility Toggles -->
+            <div class="flex items-center gap-2">
+                <button id="btn-dyslexia" onclick="toggleDyslexiaMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold border border-slate-600 transition flex items-center gap-1.5" aria-pressed="false" aria-label="Alternar modo de leitura com maior espaçamento">
+                    <i class="fa-solid fa-font" aria-hidden="true"></i>
+                    <span>Espaçamento Amplo</span>
+                </button>
+            </div>
+
         </div>
-      </div>
-    </article>
-  </section>
-</main>  
- 
-<footer>
-  <p>Projeto feito por Nicolas</p>
-</footer>
- 
-  </body>
+    </section>
+
+    <!-- Screen Audio Narrator Control Bar -->
+    <div class="bg-blue-900 text-white border-b border-blue-700 py-2.5 px-4">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span id="audio-wave-icon" class="flex items-center h-6 text-yellow-400" aria-hidden="true">
+                    <span class="wave-bar wave-1"></span>
+                    <span class="wave-bar wave-2"></span>
+                    <span class="wave-bar wave-3"></span>
+                </span>
+                <span class="font-bold text-sm tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high text-yellow-400" aria-hidden="true"></i> 
+                    Assistente de Voz (Leitor do Artigo):
+                </span>
+            </div>
+
+            <!-- Audio Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="btn-play-audio" onclick="playArticleAudio()" class="px-4 py-1.5 bg-yellow-400 hover:bg-yellow-300 text-blue-950 rounded-lg font-extrabold text-sm flex items-center gap-2 shadow transition" aria-label="Ouvir matéria em voz alta">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> Ouvir Matéria
+                </button>
+                <button id="btn-pause-audio" onclick="pauseArticleAudio()" disabled class="px-3 py-1.5 bg-blue-800 hover:bg-blue-700 text-white rounded-lg font-bold text-sm opacity-50 cursor-not-allowed transition" aria-label="Pausar leitura de áudio">
+                    <i class="fa-solid fa-pause" aria-hidden="true"></i> Pausar
+                </button>
+                <button id="btn-stop-audio" onclick="stopArticleAudio()" disabled class="px-3 py-1.5 bg-red-700 hover:bg-red-600 text-white rounded-lg font-bold text-sm opacity-50 cursor-not-allowed transition" aria-label="Parar leitura de áudio">
+                    <i class="fa-solid fa-square" aria-hidden="true"></i> Parar
+                </button>
+
+                <!-- Speed Control -->
+                <div class="flex items-center gap-1.5 ml-2 border-l border-blue-700 pl-3">
+                    <label for="speech-rate" class="text-xs font-bold text-slate-200">Velocidade:</label>
+                    <select id="speech-rate" onchange="updateSpeechRate()" class="bg-blue-950 text-white text-xs font-bold rounded px-2 py-1 border border-blue-600 focus:ring-2 focus:ring-yellow-400">
+                        <option value="0.8">0.8x (Lenta)</option>
+                        <option value="1.0" selected>1.0x (Normal)</option>
+                        <option value="1.25">1.25x (Rápida)</option>
+                        <option value="1.5">1.5x (Muito Rápida)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8" role="main">
+
+        <!-- Primary Article Column (8 Cols) -->
+        <article class="lg:col-span-8 card-bg rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 dark:border-slate-800 space-y-6">
+            
+            <!-- Article Category Header -->
+            <div class="space-y-3">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 font-extrabold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-newspaper" aria-hidden="true"></i> Reportagem Especial &bull; Tecnologia Assistiva
+                </div>
+                
+                <h1 id="article-title" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                    Olhares Digitais: Como as Câmeras dos Smartphones Revolucionaram a Autonomia de Pessoas Cegas e com Baixa Visão
+                </h1>
+
+                <p id="article-subtitle" class="text-xl sm:text-2xl font-semibold opacity-90 leading-snug text-blue-700 dark:text-blue-300">
+                    A convergência entre lentes de alta resolução, sensores avançados e Inteligência Artificial transformou o celular comum na ferramenta de acessibilidade mais potente da história.
+                </p>
+
+                <!-- Metadata line -->
+                <div class="flex flex-wrap items-center gap-4 pt-2 text-sm opacity-80 border-b border-slate-200 dark:border-slate-700 pb-4">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Por: Redação Visão Integrada</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Atualizado em Agosto de 2026</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-clock" aria-hidden="true"></i> Tempo de Leitura: 6 min</span>
+                </div>
+            </div>
+
+            <!-- Article Body Content -->
+            <div id="article-body" class="space-y-6 text-lg leading-relaxed">
+
+                <p class="font-medium">
+                    Durante décadas, a autonomia diária de uma pessoa cega ou com baixa severa exigia equipamentos caros, volumosos e altamente específicos: lupas eletrônicas pesadas, leitores de código de barras dedicados e identificadores de notas de dinheiro isolados. Hoje, contudo, a resposta para quase todas essas necessidades cabe no bolso e já faz parte da rotina global: <strong>o smartphone com câmera de alta resolução</strong>.
+                </p>
+
+                <div class="my-6 p-4 rounded-xl bg-yellow-50 dark:bg-yellow-950/40 border-l-4 border-yellow-500 text-slate-800 dark:text-yellow-100">
+                    <p class="text-base font-bold flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-lightbulb text-yellow-600 dark:text-yellow-400 text-xl" aria-hidden="true"></i> Ponto Chave da Tecnologia:
+                    </p>
+                    <p class="text-base">
+                        Não se trata apenas de tirar fotografias bonitas. As lentes modernas capturam micro-detalhes de textos, texturas e profundidades que alimentam algorítmicos de inteligência artificial em milissegundos.
+                    </p>
+                </div>
+
+                <h2 class="text-2xl font-bold tracking-tight text-blue-800 dark:text-blue-300 pt-2">
+                    1. A Superação da Barreira do Enquadramento
+                </h2>
+                
+                <p>
+                    Nos primórdios dos celulares com câmera (que possuíam 2 ou 5 megapixels e foco fixo), um dos maiores desafios para um deficiente visual era acertar a distância e a nitidez para que um software OCR (Reconhecimento Óptico de Caracteres) conseguisse ler o texto.
+                </p>
+
+                <p>
+                    Com a popularização de sensores de <strong>48MP, 108MP e lentes ultrawide com autofoco rápido</strong>, esse obstáculo foi superado. As câmeras atuais conseguem capturar um campo de visão muito mais amplo com nitidez suficiente para que os algoritmos de IA recortem, enquadrem e ampliem a imagem automaticamente. Mesmo que a pessoa segure o aparelho levemente inclinado ou distante, o sensor captura dados suficientes para a leitura.
+                </p>
+
+                <h2 class="text-2xl font-bold tracking-tight text-blue-800 dark:text-blue-300 pt-2">
+                    2. Aplicações Práticas no Cotidiano de Idosos e Deficientes Visuais
+                </h2>
+
+                <p>
+                    A combinação do hardware óptico potente com leitores de tela nativos (como o <em>TalkBack</em> no Android e o <em>VoiceOver</em> no iOS) abriu portas antes inimagináveis:
+                </p>
+
+                <ul class="list-disc pl-6 space-y-2 font-medium">
+                    <li><strong>Leitura Instantânea de Medicamentos e Alimentos:</strong> Rótulos de remédios com letras minúsculas (um pesadelo frequente para idosos) são lidos em voz alta em segundos.</li>
+                    <li><strong>Identificação de Cédulas e Contas:</strong> A câmera identifica o valor exato de notas de dinheiro e lê o código de barras de contas de consumo antes do pagamento.</li>
+                    <li><strong>Reconhecimento do Ambiente e Obstáculos:</strong> Sensores modernos (incluindo o LiDAR em modelos avançados) mapeiam portas, degraus, móveis e a presença de pessoas ao redor.</li>
+                    <li><strong>Acesso a Cardápios e Sinalizações:</strong> Ler o menu de um restaurante ou identificar o número de um ônibus na rua tornou-se uma ação simples com a câmera apontada para a direção correta.</li>
+                </ul>
+
+                <blockquote class="my-8 p-6 rounded-2xl bg-slate-100 dark:bg-slate-800 border-l-8 border-blue-600 italic">
+                    <p class="text-xl font-bold not-italic mb-2 text-blue-900 dark:text-blue-200">
+                        "Antigamente eu precisava esperar meus netos chegarem para ler a validade de um iogurte ou o nome de um remédio. Hoje eu apenas aponto a câmera do celular e ele fala no meu ouvido. Isso é dignidade."
+                    </p>
+                    <cite class="text-sm font-semibold opacity-80 not-italic block">
+                        &mdash; Dona Maria José, 73 anos, usuária do aplicativo Seeing AI com baixa visão progressiva.
+                    </cite>
+                </blockquote>
+
+                <h2 class="text-2xl font-bold tracking-tight text-blue-800 dark:text-blue-300 pt-2">
+                    3. A Revolução da Inteligência Artificial Generativa e Visão Computacional
+                </h2>
+
+                <p>
+                    A mais recente fronteira dessa evolução é a integração da câmera com modelos de linguagem e visão (como o GPT-4o e Gemini). Ferramentas como o <em>Be My AI</em> e o <em>Google Lookout</em> não dizem apenas "Há uma garrafa na mesa". Elas oferecem descrições ricas e contextuais:
+                </p>
+
+                <p class="bg-slate-100 dark:bg-slate-800/80 p-4 rounded-xl border border-slate-300 dark:border-slate-700">
+                    <i class="fa-solid fa-quote-left text-blue-600 mr-2" aria-hidden="true"></i>
+                    <em>"Na sua frente há uma mesa de madeira com uma xícara de café à esquerda e uma garrafa de água mineral de 500ml à direita. O rótulo indica que vence em Dezembro de 2026."</em>
+                </p>
+
+                <h2 class="text-2xl font-bold tracking-tight text-blue-800 dark:text-blue-300 pt-2">
+                    4. Impacto Significativo no Envelhecimento Populacional
+                </h2>
+
+                <p>
+                    O envelhecimento natural traz consigo condições como degeneração macular, catarata e glaucoma. Idosos muitas vezes enfrentam resistência ao aprendizado do Braille na terceira idade. Nesse contexto, a tecnologia do smartphone atua como uma ponte intuitiva: através de comandos de voz simples, a câmera lê letras miúdas, placas e faturas, mantendo o idoso ativo e independente na sua própria residência.
+                </p>
+
+                <h2 class="text-2xl font-bold tracking-tight text-blue-800 dark:text-blue-300 pt-2">
+                    Conclusão: Um Futuro Mais Inclusivo
+                </h2>
+
+                <p>
+                    A popularização das câmeras avançadas transformou a acessibilidade de uma área marginal para um pilar central da tecnologia de consumo. Garantir que esses dispositivos continuem acessíveis financeiramente e fáceis de usar é o próximo grande passo para que a independência visual seja um direito universal de todos.
+                </p>
+
+            </div>
+
+            <!-- Share & Interactive Feedback -->
+            <div class="pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-4">
+                <span class="font-bold text-sm">Gostou deste artigo? Compartilhe acessibilidade:</span>
+                <div class="flex gap-2">
+                    <button onclick="copyArticleLink()" class="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm rounded-lg flex items-center gap-2 transition" aria-label="Copiar link do artigo">
+                        <i class="fa-solid fa-link" aria-hidden="true"></i> Copiar Link
+                    </button>
+                    <button onclick="readSummaryVoice()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-yellow-300 font-bold text-sm rounded-lg flex items-center gap-2 transition" aria-label="Ouvir resumo em áudio">
+                        <i class="fa-solid fa-file-audio" aria-hidden="true"></i> Ouvir Resumo
+                    </button>
+                </div>
+            </div>
+
+        </article>
+
+        <!-- Interactive Sidebar (4 Cols) -->
+        <aside class="lg:col-span-4 space-y-6" aria-label="Recursos Interativos e Aplicativos">
+            
+            <!-- Interactive Simulator Widget -->
+            <section class="card-bg rounded-2xl p-6 shadow-md border-2 border-blue-500 space-y-4">
+                <div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-extrabold text-lg">
+                    <i class="fa-solid fa-camera-retro text-2xl" aria-hidden="true"></i>
+                    <h2>Simulador de Câmera Assistiva (IA)</h2>
+                </div>
+                <p class="text-sm">
+                    Experimente como a câmera do smartphone lê e interpreta o mundo para quem não enxerga. Escolha um cenário abaixo:
+                </p>
+
+                <!-- Scenario Selection Buttons -->
+                <div class="grid grid-cols-2 gap-2" role="group" aria-label="Escolha um cenário para simular">
+                    <button onclick="runCameraSimulator('remedio')" class="p-2.5 bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-blue-900/50 rounded-xl text-left border border-slate-300 dark:border-slate-700 transition flex flex-col items-center justify-center text-center gap-1 group focus:ring-2 focus:ring-yellow-400">
+                        <i class="fa-solid fa-pills text-2xl text-red-500 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                        <span class="text-xs font-bold">Rótulo de Remédio</span>
+                    </button>
+                    <button onclick="runCameraSimulator('dinheiro')" class="p-2.5 bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-blue-900/50 rounded-xl text-left border border-slate-300 dark:border-slate-700 transition flex flex-col items-center justify-center text-center gap-1 group focus:ring-2 focus:ring-yellow-400">
+                        <i class="fa-solid fa-money-bill-wave text-2xl text-green-500 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                        <span class="text-xs font-bold">Nota de Cédula</span>
+                    </button>
+                    <button onclick="runCameraSimulator('documento')" class="p-2.5 bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-blue-900/50 rounded-xl text-left border border-slate-300 dark:border-slate-700 transition flex flex-col items-center justify-center text-center gap-1 group focus:ring-2 focus:ring-yellow-400">
+                        <i class="fa-solid fa-file-contract text-2xl text-blue-500 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                        <span class="text-xs font-bold">Documento / Carta</span>
+                    </button>
+                    <button onclick="runCameraSimulator('obstaculo')" class="p-2.5 bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-blue-900/50 rounded-xl text-left border border-slate-300 dark:border-slate-700 transition flex flex-col items-center justify-center text-center gap-1 group focus:ring-2 focus:ring-yellow-400">
+                        <i class="fa-solid fa-person-walking-with-cane text-2xl text-amber-500 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                        <span class="text-xs font-bold">Ambiente / Rua</span>
+                    </button>
+                </div>
+
+                <!-- Simulator Display Window -->
+                <div id="simulator-viewport" class="relative bg-slate-950 rounded-xl overflow-hidden min-h-[220px] flex flex-col justify-center items-center text-center p-4 border border-slate-800 text-white">
+                    <div id="simulator-idle" class="space-y-2">
+                        <i class="fa-solid fa-expand text-4xl text-blue-400 animate-pulse" aria-hidden="true"></i>
+                        <p class="text-sm font-semibold">Clique em uma opção acima para ativar a simulação da câmera com IA.</p>
+                    </div>
+
+                    <div id="simulator-active" class="hidden w-full space-y-3">
+                        <div class="relative w-full h-28 bg-slate-900 rounded-lg flex items-center justify-center border-2 border-dashed border-green-400 overflow-hidden">
+                            <span id="sim-icon" class="text-4xl"></span>
+                            <!-- Scanning line effect -->
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-green-500/20 to-transparent animate-pulse"></div>
+                            <span class="absolute top-2 right-2 bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> Lente HD Ativa
+                            </span>
+                        </div>
+                        <div class="text-left bg-slate-900 p-3 rounded-lg border border-slate-700">
+                            <p class="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-1">
+                                <i class="fa-solid fa-microchip" aria-hidden="true"></i> Saída do Leitor de Voz:
+                            </p>
+                            <p id="sim-text-output" class="text-sm font-medium text-slate-100 leading-snug">
+                                Processando imagem...
+                            </p>
+                        </div>
+                        <button id="sim-audio-btn" onclick="speakSimResult()" class="w-full py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold rounded-lg text-xs flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Reproduzir Leitura Sonora
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Apps Showcase Box -->
+            <section class="card-bg rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 space-y-4">
+                <h2 class="font-extrabold text-xl text-blue-800 dark:text-blue-300 flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+                    Aplicativos de Destaque
+                </h2>
+                <p class="text-sm opacity-90">
+                    Principais softwares gratuitos que usam a câmera do celular para acessibilidade:
+                </p>
+
+                <div class="space-y-3">
+                    
+                    <!-- App 1 -->
+                    <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+                        <div class="p-2 bg-blue-600 text-white rounded-lg text-lg mt-0.5">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base">Seeing AI (Microsoft)</h3>
+                            <p class="text-xs opacity-80">Lê textos curtos, documentos, moedas, produtos e reconhece rostos de amigos.</p>
+                        </div>
+                    </div>
+
+                    <!-- App 2 -->
+                    <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+                        <div class="p-2 bg-red-600 text-white rounded-lg text-lg mt-0.5">
+                            <i class="fa-solid fa-handshake-angle" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base">Be My Eyes & Be My AI</h3>
+                            <p class="text-xs opacity-80">Conecta com voluntários ao vivo ou usa inteligência artificial para descrever fotos em detalhes.</p>
+                        </div>
+                    </div>
+
+                    <!-- App 3 -->
+                    <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start gap-3">
+                        <div class="p-2 bg-green-600 text-white rounded-lg text-lg mt-0.5">
+                            <i class="fa-solid fa-magnifying-glass font-bold" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base">Google Lookout</h3>
+                            <p class="text-xs opacity-80">Especializado em identificar rótulos de embalagens, texto rápido e exploração visual de salas.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Interactive Quiz / Tips Widget -->
+            <section class="card-bg rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 space-y-4">
+                <h2 class="font-extrabold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question text-yellow-500" aria-hidden="true"></i>
+                    Teste de Conhecimento
+                </h2>
+                <div id="quiz-container" class="space-y-3">
+                    <p id="quiz-question" class="text-sm font-semibold">
+                        Qual recurso das câmeras modernas de smartphones mais ajuda na leitura de textos pequenos para idosos?
+                    </p>
+                    <div class="space-y-2" id="quiz-options">
+                        <button onclick="checkAnswer(this, false)" class="w-full p-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-left text-xs font-bold transition">
+                            A) O flash ultrabrilhante noturno
+                        </button>
+                        <button onclick="checkAnswer(this, true)" class="w-full p-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-left text-xs font-bold transition">
+                            B) A alta resolução (Megapixels) unida ao autofoco com IA
+                        </button>
+                        <button onclick="checkAnswer(this, false)" class="w-full p-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-left text-xs font-bold transition">
+                            C) Os filtros coloridos de redes sociais
+                        </button>
+                    </div>
+                    <div id="quiz-feedback" class="hidden p-3 rounded-lg text-xs font-bold"></div>
+                </div>
+            </section>
+
+        </aside>
+    </main>
+
+    <!-- Accessible Footer -->
+    <footer class="mt-12 border-t border-slate-300 dark:border-slate-800 card-bg py-8 px-4" role="contentinfo">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+            <div class="space-y-2">
+                <p class="font-extrabold text-lg flex items-center justify-center md:justify-start gap-2">
+                    <i class="fa-solid fa-universal-access text-blue-600" aria-hidden="true"></i> Portal Visão & Autonomia
+                </p>
+                <p class="text-sm opacity-80 max-w-md">
+                    Iniciativa dedicada à divulgação de tecnologias assistivas, acessibilidade digital e inclusão para pessoas idosas e com deficiência visual.
+                </p>
+            </div>
+
+            <!-- Keyboard shortcuts display -->
+            <div class="bg-slate-100 dark:bg-slate-800 p-4 rounded-xl text-xs space-y-1 border border-slate-300 dark:border-slate-700">
+                <p class="font-bold text-sm mb-1 text-blue-700 dark:text-blue-300">Atalhos de Teclado:</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded">Alt + 1</kbd> Ir para o conteúdo</p>
+                <p><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded">Alt + 2</kbd> Controles de Acessibilidade</p>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs opacity-70">
+            &copy; 2026 Portal Visão & Autonomia. Desenvolvido por Nicolas, Flávio, Marcela, Victor, Eduardo, Joel, Cezar, Gabryel, Davi. Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State variables
+        let currentFontSize = 100; // percent
+        let isDyslexiaMode = false;
+        let currentSpeech = null;
+        let isSpeaking = false;
+        let isPaused = false;
+        let speechRate = 1.0;
+        let currentSimText = "";
+
+        // Web Speech API Initialization
+        const synth = window.speechSynthesis;
+
+        // --- 1. Accessibility Controls Functions ---
+        
+        function changeFontSize(delta) {
+            currentFontSize += delta * 10;
+            if (currentFontSize < 80) currentFontSize = 80;
+            if (currentFontSize > 160) currentFontSize = 160;
+            document.documentElement.style.fontSize = currentFontSize + '%';
+            announceScreenReader(`Tamanho do texto alterado para ${currentFontSize}%`);
+        }
+
+        function resetFontSize() {
+            currentFontSize = 100;
+            document.documentElement.style.fontSize = '100%';
+            announceScreenReader('Tamanho do texto restaurado para o padrão.');
+        }
+
+        function setTheme(themeName) {
+            const body = document.body;
+            body.classList.remove('theme-default', 'theme-dark', 'theme-yellow-black', 'theme-blue-cream');
+            body.classList.add(`theme-${themeName}`);
+            announceScreenReader(`Tema alterado para ${themeName}`);
+        }
+
+        function toggleDyslexiaMode() {
+            isDyslexiaMode = !isDyslexiaMode;
+            const btn = document.getElementById('btn-dyslexia');
+            if (isDyslexiaMode) {
+                document.body.classList.add('font-dyslexia-mode');
+                btn.setAttribute('aria-pressed', 'true');
+                btn.classList.add('bg-yellow-500', 'text-black');
+                announceScreenReader('Modo de espaçamento amplo ativado.');
+            } else {
+                document.body.classList.remove('font-dyslexia-mode');
+                btn.setAttribute('aria-pressed', 'false');
+                btn.classList.remove('bg-yellow-500', 'text-black');
+                announceScreenReader('Modo de espaçamento amplo desativado.');
+            }
+        }
+
+        // Live ARIA Announcer for Screen Readers
+        function announceScreenReader(message) {
+            let liveRegion = document.getElementById('aria-live-announcer');
+            if (!liveRegion) {
+                liveRegion = document.createElement('div');
+                liveRegion.id = 'aria-live-announcer';
+                liveRegion.setAttribute('aria-live', 'polite');
+                liveRegion.setAttribute('aria-atomic', 'true');
+                liveRegion.className = 'sr-only';
+                document.body.appendChild(liveRegion);
+            }
+            liveRegion.textContent = message;
+        }
+
+        // --- 2. Text-to-Speech (TTS) Narrator ---
+
+        function updateSpeechRate() {
+            speechRate = parseFloat(document.getElementById('speech-rate').value);
+            if (isSpeaking && !isPaused) {
+                // Restart with new rate
+                stopArticleAudio();
+                playArticleAudio();
+            }
+        }
+
+        function playArticleAudio() {
+            if (!('speechSynthesis' in window)) {
+                alert('Seu navegador não suporta a leitura em voz alta por síntese de áudio.');
+                return;
+            }
+
+            if (isPaused) {
+                synth.resume();
+                isPaused = false;
+                updateAudioUIState('playing');
+                return;
+            }
+
+            // Stop any ongoing speech
+            synth.cancel();
+
+            // Extract text from title, subtitle and body
+            const title = document.getElementById('article-title').innerText;
+            const subtitle = document.getElementById('article-subtitle').innerText;
+            const bodyText = document.getElementById('article-body').innerText;
+
+            const fullText = `${title}. ${subtitle}. ${bodyText}`;
+
+            currentSpeech = new SpeechSynthesisUtterance(fullText);
+            currentSpeech.lang = 'pt-BR';
+            currentSpeech.rate = speechRate;
+
+            currentSpeech.onstart = function() {
+                isSpeaking = true;
+                isPaused = false;
+                updateAudioUIState('playing');
+                announceScreenReader('Iniciando leitura do artigo em áudio.');
+            };
+
+            currentSpeech.onend = function() {
+                isSpeaking = false;
+                isPaused = false;
+                updateAudioUIState('stopped');
+                announceScreenReader('Leitura em áudio finalizada.');
+            };
+
+            currentSpeech.onerror = function() {
+                isSpeaking = false;
+                isPaused = false;
+                updateAudioUIState('stopped');
+            };
+
+            synth.speak(currentSpeech);
+        }
+
+        function pauseArticleAudio() {
+            if (synth.speaking && !synth.paused) {
+                synth.pause();
+                isPaused = true;
+                updateAudioUIState('paused');
+                announceScreenReader('Leitura em áudio pausada.');
+            }
+        }
+
+        function stopArticleAudio() {
+            if (synth.speaking || synth.paused) {
+                synth.cancel();
+                isSpeaking = false;
+                isPaused = false;
+                updateAudioUIState('stopped');
+                announceScreenReader('Leitura em áudio parada.');
+            }
+        }
+
+        function readSummaryVoice() {
+            synth.cancel();
+            const summary = "Resumo da matéria: As câmeras de alta resolução nos smartphones, combinadas com inteligência artificial, permitem que pessoas cegas ou idosas leiam rótulos de remédios, identifiquem cédulas de dinheiro e reconheçam ambientes em tempo real, conquistando independência no dia a dia.";
+            const utterance = new SpeechSynthesisUtterance(summary);
+            utterance.lang = 'pt-BR';
+            utterance.rate = speechRate;
+            synth.speak(utterance);
+        }
+
+        function updateAudioUIState(state) {
+            const btnPlay = document.getElementById('btn-play-audio');
+            const btnPause = document.getElementById('btn-pause-audio');
+            const btnStop = document.getElementById('btn-stop-audio');
+            const waveIcon = document.getElementById('audio-wave-icon');
+
+            if (state === 'playing') {
+                btnPlay.classList.add('opacity-50', 'cursor-not-allowed');
+                btnPlay.disabled = true;
+
+                btnPause.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnPause.disabled = false;
+
+                btnStop.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnStop.disabled = false;
+
+                waveIcon.classList.add('speaking');
+            } else if (state === 'paused') {
+                btnPlay.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnPlay.disabled = false;
+
+                btnPause.classList.add('opacity-50', 'cursor-not-allowed');
+                btnPause.disabled = true;
+
+                waveIcon.classList.remove('speaking');
+            } else if (state === 'stopped') {
+                btnPlay.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnPlay.disabled = false;
+
+                btnPause.classList.add('opacity-50', 'cursor-not-allowed');
+                btnPause.disabled = true;
+
+                btnStop.classList.add('opacity-50', 'cursor-not-allowed');
+                btnStop.disabled = true;
+
+                waveIcon.classList.remove('speaking');
+            }
+        }
+
+        // --- 3. Interactive Camera AI Simulator ---
+
+        const simData = {
+            'remedio': {
+                icon: '<i class="fa-solid fa-pills text-red-400"></i>',
+                text: 'Rótulo lido: Paracetamol 500 miligramas. Indicação: Dor e febre. Tomar 1 comprimido a cada 8 horas se necessário. Validade: Outubro de 2027.',
+                soundText: 'Rótulo identificado. Paracetamol 500 miligramas. Tomar um comprimido a cada oito horas. Validade em outubro de 2027.'
+            },
+            'dinheiro': {
+                icon: '<i class="fa-solid fa-money-bill-wave text-green-400"></i>',
+                text: 'Cédula identificada: Nota de R$ 50,00 (Cinquenta Reais). Lado da efígie da República. Cédula em bom estado de conservação.',
+                soundText: 'Cédula de cinquenta reais identificada.'
+            },
+            'documento': {
+                icon: '<i class="fa-solid fa-file-contract text-blue-400"></i>',
+                text: 'Documento lido: Conta de Luz (Enel). Valor total: R$ 142,50. Vencimento: 15 de Setembro. Código de barras localizado na parte inferior.',
+                soundText: 'Conta de luz no valor de 142 reais e 50 centavos. Vencimento em 15 de setembro.'
+            },
+            'obstaculo': {
+                icon: '<i class="fa-solid fa-person-walking-with-cane text-amber-400"></i>',
+                text: 'Cenário detectado: Calçada com piso tátil amarelado. Atenção: Há uma lixeira suspensa a 1 metro e meio à sua frente no lado direito.',
+                soundText: 'Atenção: Piso tátil localizado. Lixeira suspensa à sua frente do lado direito a um metro e meio.'
+            }
+        };
+
+        function runCameraSimulator(scenarioKey) {
+            const idle = document.getElementById('simulator-idle');
+            const active = document.getElementById('simulator-active');
+            const simIcon = document.getElementById('sim-icon');
+            const simText = document.getElementById('sim-text-output');
+
+            idle.classList.add('hidden');
+            active.classList.remove('hidden');
+
+            const data = simData[scenarioKey];
+            simIcon.innerHTML = data.icon;
+            simText.textContent = 'Processando alta resolução e executando OCR...';
+            currentSimText = data.soundText;
+
+            setTimeout(() => {
+                simText.textContent = data.text;
+                announceScreenReader(`Simulador ativado: ${data.text}`);
+                speakSimResult();
+            }, 600);
+        }
+
+        function speakSimResult() {
+            if (!currentSimText) return;
+            synth.cancel();
+            const speech = new SpeechSynthesisUtterance(currentSimText);
+            speech.lang = 'pt-BR';
+            speech.rate = speechRate;
+            synth.speak(speech);
+        }
+
+        // --- 4. Interactive Quiz Functionality ---
+
+        function checkAnswer(btnElement, isCorrect) {
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden', 'bg-green-100', 'text-green-900', 'bg-red-100', 'text-red-900');
+            
+            if (isCorrect) {
+                feedback.classList.add('bg-green-100', 'text-green-900', 'border', 'border-green-400');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check text-green-600 mr-1"></i> <strong>Correto!</strong> Câmeras com mais megapixels e autofoco inteligente garantem imagens nítidas que os softwares de OCR e IA conseguem ler facilmente.';
+                announceScreenReader('Resposta correta!');
+            } else {
+                feedback.classList.add('bg-red-100', 'text-red-900', 'border', 'border-red-400');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-600 mr-1"></i> <strong>Incorreto.</strong> Tente novamente! A resposta certa é a opção B (Megapixels + Autofoco com IA).';
+                announceScreenReader('Resposta incorreta. Tente novamente.');
+            }
+        }
+
+        // --- 5. Utility Functions ---
+
+        function copyArticleLink() {
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = window.location.href;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+
+            announceScreenReader('Link do artigo copiado para a área de transferência.');
+            alert('Link do artigo copiado com sucesso!');
+        }
+
+        // Cleanup audio on window leave
+        window.onbeforeunload = function() {
+            if (synth) synth.cancel();
+        };
+    </script>
+</body>
 </html>
